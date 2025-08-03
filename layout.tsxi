@@ -1,0 +1,157 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Icons } from "@/components/icons";
+import { ArrowDownLeft, ArrowUpRight, Banknote } from "lucide-react";
+import Link from "next/link";
+
+const walletAssets = [
+    { name: "Bitcoin", code: "BTC", icon: Icons.btc, amount: "0.5000", value: "32,500.00" },
+    { name: "Ethereum", code: "ETH", icon: Icons.eth, amount: "10.200", value: "18,360.00" },
+    { name: "Tether", code: "USDT", icon: Icons.usdt, amount: "15,000.00", value: "15,000.00" },
+];
+
+export default function WalletPage() {
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold font-headline">المحفظة</h1>
+        <div className="flex gap-2">
+            <Button asChild><Link href="/deposit"><ArrowDownLeft className="me-2 h-4 w-4" /> إيداع</Link></Button>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline"><ArrowUpRight className="me-2 h-4 w-4" /> سحب</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>سحب الأموال</DialogTitle>
+                        <DialogDescription>اسحب أموالك إلى محفظة خارجية.</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                         <div className="space-y-2">
+                            <Label htmlFor="asset-withdraw">العملة</Label>
+                            <Select>
+                                <SelectTrigger id="asset-withdraw"><SelectValue placeholder="اختر العملة" /></SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="btc">Bitcoin (BTC)</SelectItem>
+                                    <SelectItem value="eth">Ethereum (ETH)</SelectItem>
+                                    <SelectItem value="usdt">Tether (USDT)</SelectItem>
+                                </SelectContent>
+                            </Select>
+                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="address-withdraw">عنوان المحفظة</Label>
+                            <Input id="address-withdraw" placeholder="أدخل عنوان المحفظة الخارجية" dir="ltr"/>
+                         </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="amount-withdraw">المبلغ</Label>
+                            <Input id="amount-withdraw" placeholder="0.00" type="number"/>
+                          </div>
+                    </div>
+                     <DialogFooter>
+                        <Button type="submit" className="w-full">تأكيد السحب</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+             <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="secondary"><Banknote className="me-2 h-4 w-4"/>تحويل بنكي</Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>تحويل بنكي عراقي</DialogTitle>
+                        <DialogDescription>إيداع أو سحب عبر حسابك البنكي.</DialogDescription>
+                    </DialogHeader>
+                     <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="bank-name">اسم المصرف</Label>
+                            <Input id="bank-name" placeholder="مصرف الرافدين، مصرف الرشيد..."/>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="iban">رقم الحساب (IBAN)</Label>
+                            <Input id="iban" placeholder="IQ..." dir="ltr"/>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="amount-bank">المبلغ (IQD)</Label>
+                            <Input id="amount-bank" placeholder="0.00" type="number"/>
+                        </div>
+                    </div>
+                     <DialogFooter>
+                        <Button type="submit" className="w-full">تأكيد التحويل</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>أرصدة المحفظة</CardTitle>
+          <CardDescription>
+            تفاصيل الأصول الرقمية التي تحتفظ بها حاليًا.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>الأصل</TableHead>
+                <TableHead className="text-right">الكمية</TableHead>
+                <TableHead className="text-right">القيمة (USD)</TableHead>
+                <TableHead className="text-right">الإجراء</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {walletAssets.map((asset) => (
+                <TableRow key={asset.code}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <asset.icon className="h-8 w-8" />
+                      <div>
+                        <div className="font-medium">{asset.name}</div>
+                        <div className="text-sm text-muted-foreground">{asset.code}</div>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right font-mono">{asset.amount}</TableCell>
+                  <TableCell className="text-right font-mono">${asset.value}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm" asChild>
+                        <Link href="/trading">تداول</Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
